@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f3d3e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
 <title>Afinador de Ukulele</title>
 <style>
 :root{--bg:#e8f3ef;--fg:#0f3d3e;--mut:#5b7d7a;--card:#fff;--line:#c4dcd5;--ok:#1f9d6b;--sun:#f2b632;--bad:#d6336c;--on:#0f3d3e;--onfg:#e8f3ef;
@@ -12,7 +14,7 @@ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:en
 :root[data-theme="dark"]{--bg:#0b2a2b;--fg:#e8f3ef;--mut:#8fb3ae;--card:#123a3b;--line:#245456;--ok:#4cd4a0;--sun:#f6c453;--bad:#ff6b9a;--on:#e8f3ef;--onfg:#0b2a2b}
 *{box-sizing:border-box}
 html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 main{max-width:460px;margin:0 auto;min-height:100%;padding:20px 20px 28px;display:flex;flex-direction:column;gap:22px}
 header{display:flex;justify-content:space-between;align-items:center}
 h1{font-size:1.1rem;font-weight:600;margin:0}
@@ -131,6 +133,7 @@ async function startMic(){
 $('start').onclick=startMic;
 $('demo').onclick=()=>{demoOn=!demoOn;t0=performance.now();$('demo').setAttribute('aria-pressed',String(demoOn));if(!demoOn)idle()};
 timer=setInterval(tick,90);
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
 </html>
