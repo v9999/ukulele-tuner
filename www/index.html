@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f3d3e">
+<title>Afinador de Ukulele</title>
+<style>
+:root{--bg:#e8f3ef;--fg:#0f3d3e;--mut:#5b7d7a;--card:#fff;--line:#c4dcd5;--ok:#1f9d6b;--sun:#f2b632;--bad:#d6336c;--on:#0f3d3e;--onfg:#e8f3ef;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b2a2b;--fg:#e8f3ef;--mut:#8fb3ae;--card:#123a3b;--line:#245456;--ok:#4cd4a0;--sun:#f6c453;--bad:#ff6b9a;--on:#e8f3ef;--onfg:#0b2a2b}}
+:root[data-theme="dark"]{--bg:#0b2a2b;--fg:#e8f3ef;--mut:#8fb3ae;--card:#123a3b;--line:#245456;--ok:#4cd4a0;--sun:#f6c453;--bad:#ff6b9a;--on:#e8f3ef;--onfg:#0b2a2b}
+*{box-sizing:border-box}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:460px;margin:0 auto;min-height:100%;padding:20px 20px 28px;display:flex;flex-direction:column;gap:22px}
+header{display:flex;justify-content:space-between;align-items:center}
+h1{font-size:1.1rem;font-weight:600;margin:0}
+.link{background:none;border:1px solid var(--line);color:var(--fg);font:inherit;font-size:.85rem;padding:8px 12px;border-radius:999px;cursor:pointer}
+.link[aria-pressed="true"]{background:var(--on);color:var(--onfg);border-color:var(--on)}
+.stage{text-align:center;padding:8px 0}
+.note{font-size:9.5rem;line-height:1;font-weight:800;letter-spacing:-.04em;transition:color .2s}
+.note sup{font-size:2.2rem;font-weight:600;color:var(--mut);letter-spacing:0;vertical-align:top;margin-left:4px}
+.hz{color:var(--mut);font-size:1rem;margin-top:4px;font-variant-numeric:tabular-nums}
+.meter{position:relative;height:84px;margin:0 4px}
+.track{position:absolute;left:0;right:0;top:36px;height:12px;border-radius:6px;background:var(--card);border:1px solid var(--line)}
+.zone{position:absolute;top:36px;height:12px;left:45%;width:10%;background:var(--ok);opacity:.35}
+.tick{position:absolute;top:56px;width:1px;height:10px;background:var(--mut);opacity:.6}
+.lbl{position:absolute;top:68px;font-size:.78rem;color:var(--mut);transform:translateX(-50%)}
+.pin{position:absolute;top:18px;left:50%;width:6px;height:48px;margin-left:-3px;border-radius:3px;background:var(--sun);transition:left .12s linear,background .2s}
+.msg{text-align:center;font-size:1.25rem;font-weight:600;min-height:1.6em}
+.strings{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.s{background:var(--card);border:2px solid var(--line);color:var(--fg);border-radius:50%;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;font:inherit;cursor:pointer}
+.s b{font-size:1.9rem;font-weight:800;line-height:1}
+.s span{font-size:.72rem;color:var(--mut);margin-top:2px}
+.s[aria-pressed="true"]{background:var(--on);color:var(--onfg);border-color:var(--on)}
+.s[aria-pressed="true"] span{color:var(--onfg);opacity:.75}
+.s.hit{border-color:var(--sun)}
+.hint{text-align:center;color:var(--mut);font-size:.85rem;margin:0}
+.start{margin-top:auto;border:0;border-radius:16px;padding:18px;font:inherit;font-size:1.1rem;font-weight:600;background:var(--on);color:var(--onfg);cursor:pointer}
+.ok .note{color:var(--ok)}.ok .pin{background:var(--ok)}
+.bad .pin{background:var(--bad)}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+</style>
+</head>
+<body>
+<main id="app">
+<header>
+  <h1>Afinador de Ukulele</h1>
+  <button class="link" id="demo" aria-pressed="false">Demonstração</button>
+</header>
+
+<section class="stage">
+  <div class="note" id="note">–</div>
+  <div class="hz" id="hz">toque em Iniciar</div>
+</section>
+
+<section class="meter" aria-label="Medidor de afinação">
+  <div class="track"></div><div class="zone"></div>
+  <div class="tick" style="left:0"></div><div class="tick" style="left:25%"></div><div class="tick" style="left:50%;height:16px"></div><div class="tick" style="left:75%"></div><div class="tick" style="left:100%"></div>
+  <div class="lbl" style="left:3%">grave</div><div class="lbl" style="left:50%">afinado</div><div class="lbl" style="left:97%">agudo</div>
+  <div class="pin" id="pin"></div>
+</section>
+
+<div class="msg" id="msg" role="status" aria-live="polite">Toque uma corda no ukulele</div>
+
+<section>
+  <div class="strings" id="strings"></div>
+  <p class="hint" id="hint">Modo automático: o app descobre a corda sozinho</p>
+</section>
+
+<button class="start" id="start">Iniciar microfone</button>
+</main>
+
+<script>
+const S=[{n:'G',f:392.00},{n:'C',f:261.63},{n:'E',f:329.63},{n:'A',f:440.00}];
+let sel=null,ctx,an,buf,timer,demoOn=false,t0=0,cents=0,seen=0;
+const $=id=>document.getElementById(id);
+const wrap=$('strings');
+S.forEach((s,i)=>{const b=document.createElement('button');b.className='s';b.setAttribute('aria-pressed','false');
+ b.innerHTML='<b>'+s.n+'</b><span>'+s.f.toFixed(1).replace('.',',')+' Hz</span>';
+ b.onclick=()=>{sel=(sel===i)?null:i;draw()};wrap.appendChild(b)});
+function draw(){[...wrap.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(sel===i)));
+ $('hint').textContent=sel===null?'Modo automático: o app descobre a corda sozinho':'Corda fixa: '+S[sel].n+'. Toque de novo para voltar ao automático';}
+function show(f){
+ let k=sel;
+ if(k===null){let best=1e9;S.forEach((s,i)=>{const d=Math.abs(Math.log2(f/s.f));if(d<best){best=d;k=i}})}
+ const c=1200*Math.log2(f/S[k].f);
+ cents=cents*0.6+c*0.4;seen=performance.now();
+ const cc=Math.max(-50,Math.min(50,cents));
+ $('pin').style.left=(50+cc)+'%';
+ $('note').innerHTML=S[k].n+'<sup>4</sup>';
+ $('hz').textContent=f.toFixed(1).replace('.',',')+' Hz · '+(cents>0?'+':'')+Math.round(cents)+' cents';
+ const ok=Math.abs(cents)<5;
+ $('app').className=ok?'ok':(Math.abs(cents)>20?'bad':'');
+ $('msg').textContent=ok?'Afinado!':(cents<0?'Grave demais: aperte a tarraxa':'Agudo demais: afrouxe a tarraxa');
+ [...wrap.children].forEach((b,i)=>b.classList.toggle('hit',i===k));
+}
+function idle(){$('note').textContent='–';$('hz').textContent='sem som';$('msg').textContent='Toque uma corda no ukulele';$('pin').style.left='50%';$('app').className='';[...wrap.children].forEach(b=>b.classList.remove('hit'))}
+function acf(b,sr){
+ let n=b.length,r=0;for(let i=0;i<n;i++)r+=b[i]*b[i];if(Math.sqrt(r/n)<0.012)return -1;
+ let a=0,z=n-1,th=.2;
+ for(let i=0;i<n/2;i++)if(Math.abs(b[i])<th){a=i;break}
+ for(let i=1;i<n/2;i++)if(Math.abs(b[n-i])<th){z=n-i;break}
+ b=b.slice(a,z);n=b.length;if(n<400)return -1;
+ const c=new Float32Array(n),maxLag=Math.min(n-1,Math.floor(sr/180));
+ for(let l=0;l<maxLag;l++){let s=0;for(let j=0;j<n-l;j++)s+=b[j]*b[j+l];c[l]=s}
+ let d=0;while(d<maxLag-1&&c[d]>c[d+1])d++;
+ let m=-1,p=-1;for(let i=d;i<maxLag;i++)if(c[i]>m){m=c[i];p=i}
+ if(p<1||p>=maxLag-1)return -1;
+ const x1=c[p-1],x2=c[p],x3=c[p+1],A=(x1+x3-2*x2)/2,B=(x3-x1)/2;
+ let T=p;if(A)T=p-B/(2*A);
+ return sr/T;
+}
+function tick(){
+ if(demoOn){const k=sel===null?3:sel,t=(performance.now()-t0)/1000;show(S[k].f*Math.pow(2,(Math.sin(t*0.9)*38)/1200));return}
+ if(!an)return;
+ an.getFloatTimeDomainData(buf);
+ const f=acf(buf,ctx.sampleRate);
+ if(f>200&&f<520)show(f);else if(performance.now()-seen>700)idle();
+}
+async function startMic(){
+ try{
+  ctx=new(window.AudioContext||window.webkitAudioContext)();
+  const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+  const src=ctx.createMediaStreamSource(st);an=ctx.createAnalyser();an.fftSize=2048;buf=new Float32Array(an.fftSize);src.connect(an);
+  $('start').textContent='Microfone ligado';$('start').disabled=true;$('start').style.opacity='.6';
+  $('hz').textContent='ouvindo…';
+ }catch(e){$('msg').textContent='Microfone indisponível aqui. Use a demonstração para ver o layout.'}
+}
+$('start').onclick=startMic;
+$('demo').onclick=()=>{demoOn=!demoOn;t0=performance.now();$('demo').setAttribute('aria-pressed',String(demoOn));if(!demoOn)idle()};
+timer=setInterval(tick,90);
+</script>
+</body>
+</html>
