@@ -3,27 +3,42 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0f3d3e">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#121315">
+<meta name="color-scheme" content="dark">
 <title>Afinador de Ukulele</title>
 <style>
-:root{--bg:#e8f3ef;--fg:#0f3d3e;--mut:#5b7d7a;--card:#fff;--line:#c4dcd5;--ok:#1f9d6b;--sun:#f2b632;--bad:#d6336c;--on:#0f3d3e;--onfg:#e8f3ef;
+:root{--fg:#eceef1;--mut:#8c9199;--card:rgba(255,255,255,.06);--line:rgba(255,255,255,.14);--ok:#4cd4a0;--sun:#f6c453;--bad:#ff6b9a;--on:#eceef1;--onfg:#121315;--lvl:0;--sx:.5;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b2a2b;--fg:#e8f3ef;--mut:#8fb3ae;--card:#123a3b;--line:#245456;--ok:#4cd4a0;--sun:#f6c453;--bad:#ff6b9a;--on:#e8f3ef;--onfg:#0b2a2b}}
-:root[data-theme="dark"]{--bg:#0b2a2b;--fg:#e8f3ef;--mut:#8fb3ae;--card:#123a3b;--line:#245456;--ok:#4cd4a0;--sun:#f6c453;--bad:#ff6b9a;--on:#e8f3ef;--onfg:#0b2a2b}
 *{box-sizing:border-box}
-html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-main{max-width:460px;margin:0 auto;min-height:100%;padding:20px 20px 28px;display:flex;flex-direction:column;gap:22px}
-header{display:flex;justify-content:space-between;align-items:center}
-h1{font-size:1.1rem;font-weight:600;margin:0}
-.link{background:none;border:1px solid var(--line);color:var(--fg);font:inherit;font-size:.85rem;padding:8px 12px;border-radius:999px;cursor:pointer}
-.link[aria-pressed="true"]{background:var(--on);color:var(--onfg);border-color:var(--on)}
-.stage{text-align:center;padding:8px 0}
+html{height:100%}
+body{margin:0;height:100%;background:#121315;color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+
+/* Fundo: malha de gradientes cinza + grade, reage devagar ao som via --lvl e --sx */
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;
+background:
+ radial-gradient(60% 45% at calc(15% + var(--sx)*55%) 18%,rgba(150,158,168,calc(.16 + var(--lvl)*.42)),transparent 70%),
+ radial-gradient(55% 45% at calc(90% - var(--sx)*40%) 72%,rgba(96,104,114,calc(.20 + var(--lvl)*.38)),transparent 72%),
+ radial-gradient(70% 40% at 50% 108%,rgba(170,176,184,calc(.08 + var(--lvl)*.30)),transparent 70%),
+ linear-gradient(165deg,#24272b 0%,#15171a 55%,#0d0e10 100%)}
+.bg::after{content:"";position:absolute;inset:-25%;
+background-image:
+ linear-gradient(rgba(255,255,255,calc(.03 + var(--lvl)*.06)) 1px,transparent 1px),
+ linear-gradient(90deg,rgba(255,255,255,calc(.03 + var(--lvl)*.06)) 1px,transparent 1px),
+ linear-gradient(rgba(255,255,255,calc(.05 + var(--lvl)*.10)) 1px,transparent 1px),
+ linear-gradient(90deg,rgba(255,255,255,calc(.05 + var(--lvl)*.10)) 1px,transparent 1px);
+background-size:24px 24px,24px 24px,120px 120px,120px 120px;
+-webkit-mask-image:radial-gradient(ellipse at 50% 45%,#000 15%,transparent 72%);
+mask-image:radial-gradient(ellipse at 50% 45%,#000 15%,transparent 72%);
+transform:rotate(-9deg) scale(calc(1 + var(--lvl)*.05));
+animation:drift 120s linear infinite}
+@keyframes drift{to{background-position:24px 24px,24px 24px,120px 120px,120px 120px}}
+@media (prefers-reduced-motion:reduce){.bg::after{animation:none}}
+
+main{max-width:460px;margin:0 auto;min-height:100%;padding:40px 20px 28px;display:flex;flex-direction:column;gap:22px}
+.stage{text-align:center;padding:12px 0 0}
 .note{font-size:9.5rem;line-height:1;font-weight:800;letter-spacing:-.04em;transition:color .2s}
 .note sup{font-size:2.2rem;font-weight:600;color:var(--mut);letter-spacing:0;vertical-align:top;margin-left:4px}
-.hz{color:var(--mut);font-size:1rem;margin-top:4px;font-variant-numeric:tabular-nums}
+.hz{color:var(--mut);font-size:1rem;margin-top:4px;min-height:1.4em;font-variant-numeric:tabular-nums}
 .meter{position:relative;height:84px;margin:0 4px}
 .track{position:absolute;left:0;right:0;top:36px;height:12px;border-radius:6px;background:var(--card);border:1px solid var(--line)}
 .zone{position:absolute;top:36px;height:12px;left:45%;width:10%;background:var(--ok);opacity:.35}
@@ -32,29 +47,26 @@ h1{font-size:1.1rem;font-weight:600;margin:0}
 .pin{position:absolute;top:18px;left:50%;width:6px;height:48px;margin-left:-3px;border-radius:3px;background:var(--sun);transition:left .12s linear,background .2s}
 .msg{text-align:center;font-size:1.25rem;font-weight:600;min-height:1.6em}
 .strings{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.s{background:var(--card);border:2px solid var(--line);color:var(--fg);border-radius:50%;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;font:inherit;cursor:pointer}
+.s{background:var(--card);border:2px solid var(--line);color:var(--fg);border-radius:50%;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;font:inherit;cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .s b{font-size:1.9rem;font-weight:800;line-height:1}
 .s span{font-size:.72rem;color:var(--mut);margin-top:2px}
 .s[aria-pressed="true"]{background:var(--on);color:var(--onfg);border-color:var(--on)}
 .s[aria-pressed="true"] span{color:var(--onfg);opacity:.75}
 .s.hit{border-color:var(--sun)}
-.hint{text-align:center;color:var(--mut);font-size:.85rem;margin:0}
-.start{margin-top:auto;border:0;border-radius:16px;padding:18px;font:inherit;font-size:1.1rem;font-weight:600;background:var(--on);color:var(--onfg);cursor:pointer}
+.start{margin-top:auto;align-self:center;width:76px;height:76px;border:0;border-radius:50%;display:grid;place-items:center;background:var(--on);color:var(--onfg);cursor:pointer;
+box-shadow:0 0 calc(8px + var(--lvl)*44px) rgba(76,212,160,calc(var(--live,0)*(.18 + var(--lvl)*.55)))}
+.start.live{--live:1;background:var(--ok);color:#06241a}
 .ok .note{color:var(--ok)}.ok .pin{background:var(--ok)}
 .bad .pin{background:var(--bad)}
 button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 </style>
 </head>
 <body>
+<div class="bg" aria-hidden="true"></div>
 <main id="app">
-<header>
-  <h1>Afinador de Ukulele</h1>
-  <button class="link" id="demo" aria-pressed="false">Demonstração</button>
-</header>
-
 <section class="stage">
   <div class="note" id="note">–</div>
-  <div class="hz" id="hz">toque em Iniciar</div>
+  <div class="hz" id="hz"></div>
 </section>
 
 <section class="meter" aria-label="Medidor de afinação">
@@ -64,26 +76,25 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
   <div class="pin" id="pin"></div>
 </section>
 
-<div class="msg" id="msg" role="status" aria-live="polite">Toque uma corda no ukulele</div>
+<div class="msg" id="msg" role="status" aria-live="polite"></div>
 
-<section>
-  <div class="strings" id="strings"></div>
-  <p class="hint" id="hint">Modo automático: o app descobre a corda sozinho</p>
-</section>
+<section><div class="strings" id="strings"></div></section>
 
-<button class="start" id="start">Iniciar microfone</button>
+<button class="start" id="start" aria-label="Iniciar microfone">
+  <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v4"/><path d="M8 22h8"/></svg>
+</button>
 </main>
 
 <script>
 const S=[{n:'G',f:392.00},{n:'C',f:261.63},{n:'E',f:329.63},{n:'A',f:440.00}];
-let sel=null,ctx,an,buf,timer,demoOn=false,t0=0,cents=0,seen=0;
+let sel=null,ctx,an,buf,cents=0,seen=0;
+let lvl=0,lvlT=0,tone=.5,toneT=.5;
 const $=id=>document.getElementById(id);
-const wrap=$('strings');
+const wrap=$('strings'),root=document.documentElement;
 S.forEach((s,i)=>{const b=document.createElement('button');b.className='s';b.setAttribute('aria-pressed','false');
  b.innerHTML='<b>'+s.n+'</b><span>'+s.f.toFixed(1).replace('.',',')+' Hz</span>';
- b.onclick=()=>{sel=(sel===i)?null:i;draw()};wrap.appendChild(b)});
-function draw(){[...wrap.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(sel===i)));
- $('hint').textContent=sel===null?'Modo automático: o app descobre a corda sozinho':'Corda fixa: '+S[sel].n+'. Toque de novo para voltar ao automático';}
+ b.onclick=()=>{sel=(sel===i)?null:i;[...wrap.children].forEach((x,j)=>x.setAttribute('aria-pressed',String(sel===j)))};
+ wrap.appendChild(b)});
 function show(f){
  let k=sel;
  if(k===null){let best=1e9;S.forEach((s,i)=>{const d=Math.abs(Math.log2(f/s.f));if(d<best){best=d;k=i}})}
@@ -95,10 +106,11 @@ function show(f){
  $('hz').textContent=f.toFixed(1).replace('.',',')+' Hz · '+(cents>0?'+':'')+Math.round(cents)+' cents';
  const ok=Math.abs(cents)<5;
  $('app').className=ok?'ok':(Math.abs(cents)>20?'bad':'');
- $('msg').textContent=ok?'Afinado!':(cents<0?'Grave demais: aperte a tarraxa':'Agudo demais: afrouxe a tarraxa');
+ $('msg').textContent=ok?'Afinado!':'';
  [...wrap.children].forEach((b,i)=>b.classList.toggle('hit',i===k));
+ toneT=Math.max(0,Math.min(1,Math.log2(f/250)/Math.log2(450/250)));
 }
-function idle(){$('note').textContent='–';$('hz').textContent='sem som';$('msg').textContent='Toque uma corda no ukulele';$('pin').style.left='50%';$('app').className='';[...wrap.children].forEach(b=>b.classList.remove('hit'))}
+function idle(){$('note').textContent='–';$('hz').textContent='';$('msg').textContent='';$('pin').style.left='50%';$('app').className='';[...wrap.children].forEach(b=>b.classList.remove('hit'))}
 function acf(b,sr){
  let n=b.length,r=0;for(let i=0;i<n;i++)r+=b[i]*b[i];if(Math.sqrt(r/n)<0.012)return -1;
  let a=0,z=n-1,th=.2;
@@ -115,25 +127,36 @@ function acf(b,sr){
  return sr/T;
 }
 function tick(){
- if(demoOn){const k=sel===null?3:sel,t=(performance.now()-t0)/1000;show(S[k].f*Math.pow(2,(Math.sin(t*0.9)*38)/1200));return}
  if(!an)return;
  an.getFloatTimeDomainData(buf);
+ let r=0;for(let i=0;i<buf.length;i++)r+=buf[i]*buf[i];
+ const rms=Math.sqrt(r/buf.length);
+ lvlT=Math.min(1,Math.sqrt(Math.max(0,rms-0.004))*2.6);
  const f=acf(buf,ctx.sampleRate);
  if(f>200&&f<520)show(f);else if(performance.now()-seen>700)idle();
+}
+/* o fundo segue o som devagar (suavização lenta) */
+function loop(){
+ const dl=lvlT-lvl,dt=toneT-tone;
+ if(Math.abs(dl)>.0005||Math.abs(dt)>.0005){
+  lvl+=dl*.02;tone+=dt*.012;
+  root.style.setProperty('--lvl',lvl.toFixed(3));
+  root.style.setProperty('--sx',tone.toFixed(3));
+ }
+ requestAnimationFrame(loop);
 }
 async function startMic(){
  try{
   ctx=new(window.AudioContext||window.webkitAudioContext)();
+  if(ctx.state==='suspended')await ctx.resume();
   const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
   const src=ctx.createMediaStreamSource(st);an=ctx.createAnalyser();an.fftSize=2048;buf=new Float32Array(an.fftSize);src.connect(an);
-  $('start').textContent='Microfone ligado';$('start').disabled=true;$('start').style.opacity='.6';
-  $('hz').textContent='ouvindo…';
- }catch(e){$('msg').textContent='Microfone indisponível aqui. Use a demonstração para ver o layout.'}
+  $('start').classList.add('live');$('start').disabled=true;$('start').setAttribute('aria-label','Microfone ligado');
+ }catch(e){$('msg').textContent='Não foi possível acessar o microfone'}
 }
 $('start').onclick=startMic;
-$('demo').onclick=()=>{demoOn=!demoOn;t0=performance.now();$('demo').setAttribute('aria-pressed',String(demoOn));if(!demoOn)idle()};
-timer=setInterval(tick,90);
-if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+setInterval(tick,90);
+loop();
 </script>
 </body>
 </html>
