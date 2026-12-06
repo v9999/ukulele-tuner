@@ -18,6 +18,18 @@ jobs:
         run: |
           M=android/app/src/main/AndroidManifest.xml
           sed -i 's#<application#<uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n    <application#' $M
+      - name: Gerar ícone
+        run: |
+          mkdir -p assets
+          if [ -f assets/icon.b64 ]; then base64 -d assets/icon.b64 > assets/icon-src.png; else cp assets/icon-ukulele.png assets/icon-src.png; fi
+          pip install pillow
+          python3 - <<'EOF'
+          from PIL import Image
+          im = Image.open('assets/icon-src.png').convert('RGB').resize((1024, 1024), Image.LANCZOS)
+          im.save('assets/icon.png')
+          EOF
+          rm assets/icon-src.png
+          npx @capacitor/assets generate --android --iconBackgroundColor '#ffffff' --iconBackgroundColorDark '#ffffff'
       - run: npx cap sync android
       - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
